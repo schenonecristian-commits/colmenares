@@ -144,7 +144,7 @@ table.caja td.cb{width:28%;min-width:70px}table.caja td.cb i{display:block;heigh
 <h3>Tareas</h3>
 <div class="chips" id="tar"></div>
 <div id="subtar"></div>
-<div id="d-ali" hidden><h3>Artificial</h3><div class="row"><div><label>Jarabe (litros)</label><input id="jar" type="text" inputmode="decimal" autocomplete="off"></div><div><label>Torta (kg)</label><input id="tor" type="text" inputmode="decimal" autocomplete="off"></div></div><div class="chips" style="margin-top:8px"><button type="button" class="chip" id="prom3">Promotor +3 ml</button><button type="button" class="chip" id="prom5">Promotor +5 ml</button></div><h3>Natural</h3><label>Néctar</label><div class="chips" id="natn"></div><label>Polen</label><div class="chips" id="natp"></div></div>
+<div id="d-ali" hidden><h3>Artificial</h3><div class="row"><div><label>Jarabe (litros por colmena)</label><input id="jar" type="text" inputmode="decimal" autocomplete="off"></div><div><label>Torta (kg)</label><input id="tor" type="text" inputmode="decimal" autocomplete="off"></div></div><div class="row" style="align-items:flex-end"><div><label>Colmenas alimentadas</label><input id="jarn" type="number" inputmode="numeric" min="0"></div><div class="mut" id="jartot" style="padding-bottom:10px;font-weight:600"></div></div><div class="chips" style="margin-top:8px"><button type="button" class="chip" id="prom3">Promotor +3 ml</button><button type="button" class="chip" id="prom5">Promotor +5 ml</button></div><h3>Natural</h3><label>Néctar</label><div class="chips" id="natn"></div><label>Polen</label><div class="chips" id="natp"></div></div>
 <div id="d-cur" hidden><h3>Cura</h3><div class="chips" id="cur"></div><label>Dosis / método</label><input id="curd" placeholder="Ej: goteo 50 ml por colmena"><label>Lote del producto o proveedor</label><input id="curl" placeholder="Ej: lote 4455, o el nombre del proveedor" autocomplete="off"></div>
 <div id="d-var" hidden><h3>Monitoreo de varroa</h3><div class="mut">Por muestra: abejas y varroas contadas.</div><div id="vrows"></div><button type="button" class="sec" id="vadd">+ Agregar muestra</button><div id="vres" style="margin-top:8px;font-weight:600"></div></div>
 <div id="d-tra" hidden><h3>Traslado</h3><div class="mut">Las colmenas trasladadas se suman solas en el colmenar de destino.</div><label>Destino</label><select id="dest"></select><input id="dest2" hidden placeholder="Nombre del colmenar de destino" style="margin-top:6px"><div class="row"><div><label>Colmenas movidas</label><input id="trac" type="number" inputmode="numeric" min="0"></div><div><label>Núcleos movidos</label><input id="tran" type="number" inputmode="numeric" min="0"></div><div><label>Enjambres movidos</label><input id="trae" type="number" inputmode="numeric" min="0"></div></div></div>
@@ -315,6 +315,10 @@ var gModo="conteo";
 var inTipo="nucleos";
 function inShow(){var n=num("al_in");$("in-box").hidden=!n;chipsIn("in-tipo",[["nucleos","Núcleos"],["colmenas","Colmenas"]],inTipo,function(v){inTipo=v;inShow()});
   var ps={};visitas.forEach(function(v){if(v.altas_ing_prov)ps[v.altas_ing_prov]=1});$("provs").innerHTML=Object.keys(ps).sort().map(function(p){return'<option value="'+esc(p)+'">'}).join("")}
+function colTot(){return $("colm").value.trim()!==""?num("colm"):(colSug()||0)}
+function jarN(){return $("jarn").value.trim()!==""?num("jarn"):colTot()}
+function jarTotal(){return Math.round(numf("jar")*jarN()*10)/10}
+function jarShow(){$("jarn").placeholder=String(colTot()||"");var l=numf("jar");$("jartot").textContent=l?"Total: "+String(jarTotal()).replace(".",",")+" L ("+String(l).replace(".",",")+" L × "+jarN()+" colmenas)":""}
 function galpShow(){var g=esGalpon($("col").value);$("no-galp").hidden=g;$("galp-info").hidden=!g;
   chipsIn("g-modo",[["conteo","Conté todo el galpón"],["nuevo","Armé material nuevo"]],gModo,function(v){gModo=v;galpShow()});
   var st=galStock();$("g-modo-info").textContent=gModo=="nuevo"?"Cargá solo lo que armaste. Se suma al stock del galpón"+(st?" (hoy ≈ "+st.s+" alzas, "+st.m+" ½ alzas, "+st.c+" cámaras, "+st.n+" nucleros).":"."):"Cargá el total que hay. Reemplaza el conteo anterior.";
@@ -385,11 +389,11 @@ function colShow(){var r=colAct($("col").value,$("fec").value||hoy(),vedit),s=co
 function loteNext(){var o=campDe($("fec").value||hoy()),mx=0;visitas.forEach(function(v){if(v.id!=vedit&&v.lote&&campDe(v.fecha)==o){var n=parseInt(v.lote,10);if(n>mx)mx=n}});return mx+1}
 function loteShow(){$("c_lote").placeholder="Se asigna solo: "+loteNext()}
 function lotesList(){var o=+$("tcamp").value||campHoy(),d=$("lotes");if(!d)return;d.innerHTML="";visitas.filter(function(v){return v.lote&&campDe(v.fecha)==o}).forEach(function(v){var e=document.createElement("option");e.value=v.lote;e.textContent=v.colmenar+" · "+fmt(v.fecha);d.appendChild(e)})}
-var VIN=["colm","p_m","p_s","q_m","q_s","a_m","a_s","a_n","a_c","c_m","c_s","c_p","c_lote","obs","jar","tor","curd","curl","trac","tran","muln","mulc","mulcr","mulrf","mulrv","dest2","b_mu","b_za","b_hu","b_lo","b_cy","b_ot","al_nu","al_en","al_in","trae","cat1","cat2","cat3"];
+var VIN=["jarn","colm","p_m","p_s","q_m","q_s","a_m","a_s","a_n","a_c","c_m","c_s","c_p","c_lote","obs","jar","tor","curd","curl","trac","tran","muln","mulc","mulcr","mulrf","mulrv","dest2","b_mu","b_za","b_hu","b_lo","b_cy","b_ot","al_nu","al_en","al_in","trae","cat1","cat2","cat3"];
 function vReset(){
   VIN.forEach(function(i){$(i).value=""});$("dest").value="";$("dest2").hidden=true;cura=[];tareas=[];promo=0;natN="";natP="";vmues=[{a:0,v:0},{a:0,v:0},{a:0,v:0}];vedit=null;pOrig="galpon";gModo="conteo";inTipo="nucleos";$("al_prov").value="";$("d-alz").open=false;
   $("vform").hidden=true;$("vcancel").hidden=true;$("guardar").textContent="Guardar visita";$("d-ab").open=false;$("d-cat").open=false;
-  chips();vRows();kgShow();colShow();loteShow();galpShow();
+  chips();vRows();kgShow();colShow();loteShow();galpShow();jarShow();
 }
 function guardar(){
   var col=$("col").value.trim(),f=$("fec").value,m=$("msg");m.className="msg";
@@ -404,7 +408,7 @@ function guardar(){
     bajas:{muertas:num("b_mu"),zanganeras:num("b_za"),huerfanas:num("b_hu"),loque:num("b_lo"),yeso:num("b_cy"),otra:num("b_ot")},altas_nuc:num("al_nu"),altas_enj:num("al_en"),altas_ing:num("al_in"),altas_ing_tipo:num("al_in")?inTipo:"",altas_ing_prov:num("al_in")?$("al_prov").value.trim():"",cat1:num("cat1"),cat2:num("cat2"),cat3:num("cat3"),
     quedan_m:gal?null:GP.q_m,quedan_s:gal?null:GP.q_s,puse_m:gal||!pm?null:pm,puse_s:gal||!ps?null:ps,puse_origen:gal||!(pm||ps)?"":pOrig,apilado_m:gal&&gModo=="nuevo"?null:GA.a_m,apilado_s:gal&&gModo=="nuevo"?null:GA.a_s,apilado_n:gal&&gModo=="nuevo"?null:GA.a_n,apilado_c:gal&&gModo=="nuevo"?null:GA.a_c,nuevo_m:gal&&gModo=="nuevo"?GA.a_m:null,nuevo_s:gal&&gModo=="nuevo"?GA.a_s:null,nuevo_n:gal&&gModo=="nuevo"?GA.a_n:null,nuevo_c:gal&&gModo=="nuevo"?GA.a_c:null,
     cosecha_m:cs?num("c_m"):0,cosecha_s:cs?num("c_s"):0,cosecha_p:cs?(num("c_p")||100):100,lote:cs?($("c_lote").value.trim()||(hayCos?String(loteNext()):"")):"",
-    obs:$("obs").value.trim(),jarabe:T("Alimentación")?numf("jar"):0,promotor:T("Alimentación")&&promo>0,promotor_ml:T("Alimentación")?promo:0,nectar:T("Alimentación")?natN:"",polen:T("Alimentación")?natP:"",torta:T("Alimentación")?numf("tor"):0,
+    obs:$("obs").value.trim(),jarabe:T("Alimentación")?jarTotal():0,jarabe_col:T("Alimentación")&&numf("jar")?numf("jar"):null,jarabe_n:T("Alimentación")&&numf("jar")?jarN():null,promotor:T("Alimentación")&&promo>0,promotor_ml:T("Alimentación")?promo:0,nectar:T("Alimentación")?natN:"",polen:T("Alimentación")?natP:"",torta:T("Alimentación")?numf("tor"):0,
     cura:T("Cura")?cura.slice():[],cura_det:T("Cura")?$("curd").value.trim():"",cura_lote:T("Cura")?$("curl").value.trim():"",
     varroa:T("Monitoreo varroa")?vmues.filter(function(x){return x.a>0}).map(function(x){return{a:x.a,v:x.v||0}}):[],varroa_pct:T("Monitoreo varroa")?vPct(vmues):null,
     destino:T("Traslado")?destVal():"",tras_col:T("Traslado")?num("trac"):0,tras_nuc:T("Traslado")?num("tran"):0,tras_enj:T("Traslado")?num("trae"):0,
@@ -420,7 +424,7 @@ function cargar(id){
   var v=visitas.filter(function(x){return x.id==id})[0];if(!v)return;
   vedit=id;tab("n");$("col").value=v.colmenar;$("fec").value=v.fecha;estacion=v.estacion||estDe(v.fecha);tareas=(v.tareas||[]).slice();Object.keys(SUB).forEach(function(k){if(tareas.indexOf(k)<0&&SUB[k].some(function(x){return tareas.indexOf(x)>=0}))tareas.push(k)});promo=v.promotor_ml||(v.promotor?3:0);natN=v.nectar||"";natP=v.polen||"";cura=(v.cura||[]).slice();
   var b=v.bajas||{};
-  [["colm",v.colmenas],["c_m",v.cosecha_m],["c_s",v.cosecha_s],["c_p",v.cosecha_p&&v.cosecha_p<100?v.cosecha_p:0],["c_lote",v.lote],["obs",v.obs],["jar",v.jarabe],["tor",v.torta],["curd",v.cura_det],["curl",v.cura_lote],["trac",v.tras_col],["tran",v.tras_nuc],["muln",v.mult_nuc],["mulc",v.mult_can],["mulcr",v.mult_cel],["mulrf",v.mult_rf],["mulrv",v.mult_rv],["b_mu",b.muertas],["b_za",b.zanganeras],["b_hu",b.huerfanas],["b_lo",b.loque],["b_cy",b.yeso],["b_ot",b.otra],["al_nu",v.altas_nuc],["al_en",v.altas_enj],["al_in",v.altas_ing],["trae",v.tras_enj],["cat1",v.cat1],["cat2",v.cat2],["cat3",v.cat3]].forEach(function(x){sv(x[0],x[1])});
+  [["colm",v.colmenas],["c_m",v.cosecha_m],["c_s",v.cosecha_s],["c_p",v.cosecha_p&&v.cosecha_p<100?v.cosecha_p:0],["c_lote",v.lote],["obs",v.obs],["jar",v.jarabe_col!=null?v.jarabe_col:v.jarabe],["jarn",v.jarabe_n],["tor",v.torta],["curd",v.cura_det],["curl",v.cura_lote],["trac",v.tras_col],["tran",v.tras_nuc],["muln",v.mult_nuc],["mulc",v.mult_can],["mulcr",v.mult_cel],["mulrf",v.mult_rf],["mulrv",v.mult_rv],["b_mu",b.muertas],["b_za",b.zanganeras],["b_hu",b.huerfanas],["b_lo",b.loque],["b_cy",b.yeso],["b_ot",b.otra],["al_nu",v.altas_nuc],["al_en",v.altas_enj],["al_in",v.altas_ing],["trae",v.tras_enj],["cat1",v.cat1],["cat2",v.cat2],["cat3",v.cat3]].forEach(function(x){sv(x[0],x[1])});
   [["q_m",v.quedan_m],["q_s",v.quedan_s],["a_m",v.apilado_m],["a_s",v.apilado_s],["a_n",v.apilado_n],["a_c",v.apilado_c]].forEach(function(x){$(x[0]).value=x[1]==null?"":String(x[1])});galpShow();
   gModo=contado(v.nuevo_n,v.nuevo_c,v.nuevo_m,v.nuevo_s)?"nuevo":"conteo";if(gModo=="nuevo")[["a_n",v.nuevo_n],["a_c",v.nuevo_c],["a_m",v.nuevo_m],["a_s",v.nuevo_s]].forEach(function(x){$(x[0]).value=x[1]==null?"":String(x[1])});galpShow();
   inTipo=v.altas_ing_tipo||"nucleos";$("al_prov").value=v.altas_ing_prov||"";inShow();
@@ -430,13 +434,13 @@ function cargar(id){
   vmues=v.varroa&&v.varroa.length?v.varroa.map(function(x){return{a:x.a,v:x.v}}):[{a:0,v:0},{a:0,v:0},{a:0,v:0}];
   $("d-ab").open=bTot(b)+(v.altas_nuc||0)+(v.altas_enj||0)+(v.altas_ing||0)>0;$("d-cat").open=(v.cat1||0)+(v.cat2||0)+(v.cat3||0)>0;
   $("vform").hidden=false;$("vform").textContent="Editando visita: "+v.colmenar+" · "+fmt(v.fecha);$("vcancel").hidden=false;$("guardar").textContent="Guardar cambios";$("msg").textContent="";
-  chips();vRows();kgShow();colShow();loteShow();window.scrollTo(0,0);
+  chips();vRows();kgShow();colShow();loteShow();jarShow();window.scrollTo(0,0);
 }
 function vInit(){
   vmues=[{a:0,v:0},{a:0,v:0},{a:0,v:0}];vRows();
   [3,5].forEach(function(n){$("prom"+n).onclick=function(){promo=promo==n?0:n;chips()}});
   $("vadd").onclick=function(){vmues.push({a:0,v:0});vRows()};
-  ["p_m","p_s","q_m","q_s","c_m","c_s","col"].forEach(function(i){$(i).addEventListener("input",alzShow)});$("al_in").addEventListener("input",inShow);$("fec").addEventListener("change",alzShow);
+  ["p_m","p_s","q_m","q_s","c_m","c_s","col"].forEach(function(i){$(i).addEventListener("input",alzShow)});["jar","jarn","colm","col","al_nu","al_en","al_in"].forEach(function(i){$(i).addEventListener("input",jarShow)});$("al_in").addEventListener("input",inShow);$("fec").addEventListener("change",alzShow);
   $("vcancel").onclick=function(){vReset();$("msg").textContent=""};
   ["b_mu","b_za","b_hu","b_lo","b_cy","b_ot","al_nu","al_en","al_in","trac","colm","cat1","cat2","cat3"].forEach(function(i){$(i).addEventListener("input",colShow)});
   $("fec").addEventListener("change",function(){colShow();loteShow()});
@@ -465,7 +469,7 @@ function lista(){
     if(contado(v.nuevo_n,v.nuevo_c,v.nuevo_m,v.nuevo_s))d.push("Material nuevo armado: +"+(v.nuevo_s||0)+" alzas · +"+(v.nuevo_m||0)+" ½ alzas · +"+(v.nuevo_c||0)+" cámaras · +"+(v.nuevo_n||0)+" nucleros");if(v.puse_m||v.puse_s)d.push("Puse "+(v.puse_s||0)+" alzas y "+(v.puse_m||0)+" ½ ("+(v.puse_origen=="apilado"?"del apilado":"del galpón")+")");if(contado(v.quedan_m,v.quedan_s))d.push("Alzas puestas: "+(v.quedan_s||0)+" · ½ alzas "+(v.quedan_m||0));
     if(v.apilado_m||v.apilado_s||v.apilado_n||v.apilado_c)d.push("Material: nucleros "+(v.apilado_n||0)+" · cámaras "+(v.apilado_c||0)+" · 1/2 "+v.apilado_m+" · alzas "+v.apilado_s);
     if(v.cosecha_m||v.cosecha_s){var r=kgEst(v.cosecha_s||0,v.cosecha_m||0,v.cosecha_p);d.push("Cosecha: 1/2 "+v.cosecha_m+" · Alza "+v.cosecha_s+(v.cosecha_p&&v.cosecha_p<100?" al "+v.cosecha_p+"%":"")+" (≈ "+r[0]+"–"+r[1]+" kg)"+(v.lote?" · lote "+v.lote:""))}
-    if(v.jarabe)d.push("Jarabe "+String(v.jarabe).replace(".",",")+" L"+(v.promotor_ml?" con promotor "+v.promotor_ml+" ml/L ("+String(Math.round(v.jarabe*v.promotor_ml*10)/10).replace(".",",")+" ml)":(v.promotor?" con promotor":"")));if(v.torta)d.push("Torta "+v.torta+" kg");if(v.nectar||v.polen)d.push("Natural: "+[v.nectar?"néctar "+v.nectar.toLowerCase():"",v.polen?"polen "+v.polen.toLowerCase():""].filter(Boolean).join(" · "));
+    if(v.jarabe)d.push("Jarabe "+(v.jarabe_col?String(v.jarabe_col).replace(".",",")+" L × "+v.jarabe_n+" colmenas = ":"")+String(v.jarabe).replace(".",",")+" L"+(v.promotor_ml?" con promotor "+v.promotor_ml+" ml/L ("+String(Math.round(v.jarabe*v.promotor_ml*10)/10).replace(".",",")+" ml)":(v.promotor?" con promotor":"")));if(v.torta)d.push("Torta "+v.torta+" kg");if(v.nectar||v.polen)d.push("Natural: "+[v.nectar?"néctar "+v.nectar.toLowerCase():"",v.polen?"polen "+v.polen.toLowerCase():""].filter(Boolean).join(" · "));
     if((v.cura&&v.cura.length)||v.cura_det||v.cura_lote)d.push("Cura: "+(v.cura||[]).join(", ")+(v.cura_det?" ("+v.cura_det+")":"")+(v.cura_lote?" · lote "+v.cura_lote:""));
     if(v.destino||v.tras_col||v.tras_nuc||v.tras_enj)d.push("Traslado"+(v.destino?" a "+v.destino:"")+": colmenas "+(v.tras_col||0)+" · núcleos "+(v.tras_nuc||0)+(v.tras_enj?" · enjambres "+v.tras_enj:""));
     if(v.mult_nuc||v.mult_can||v.mult_cel||v.mult_rf||v.mult_rv){var md=["núcleos "+(v.mult_nuc||0),"canasto técnico "+(v.mult_can||0)];if(v.mult_cel)md.push("celdas reales "+v.mult_cel);if(v.mult_rf)md.push("reinas fecundadas "+v.mult_rf);if(v.mult_rv)md.push("reinas vírgenes "+v.mult_rv);d.push("Multiplicación: "+md.join(" · "))}
