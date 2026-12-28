@@ -15,7 +15,7 @@
       ["nuevo_n", "Nuevo armado: nucleros", "nn"], ["nuevo_c", "Nuevo armado: cámaras", "nn"], ["nuevo_m", "Nuevo armado: ½ alzas", "nn"], ["nuevo_s", "Nuevo armado: alzas", "nn"],
       ["apilado_n", "Material: nucleros", "nn"], ["apilado_c", "Material: cámaras", "nn"], ["apilado_m", "Material: 1/2 alzas", "nn"], ["apilado_s", "Material: alzas", "nn"],
       ["cosecha_m", "Cosecha: 1/2 alzas", "n"], ["cosecha_s", "Cosecha: alzas", "n"], ["cosecha_p", "Cosecha: llenado %", "n"], ["lote", "Lote de extracción", "s"],
-      ["jarabe", "Jarabe (L)", "n"], ["jarabe_col", "Jarabe (L por colmena)", "nn"], ["jarabe_n", "Colmenas alimentadas", "nn"], ["promotor", "Promotor", "b"], ["promotor_ml", "Promotor (ml/L)", "n"], ["torta", "Torta (kg)", "n"],
+      ["jarabe", "Jarabe (L)", "n"], ["jarabe_col", "Jarabe (L por colmena)", "nn"], ["jarabe_n", "Colmenas alimentadas", "nn"], ["promotor", "Promotor", "b"], ["promotor_ml", "Promotor (ml/L)", "n"], ["torta", "Torta (kg)", "n"], ["torta_g", "Torta (g por colmena)", "nn"],
       ["nectar", "Néctar", "s"], ["polen", "Polen", "s"],
       ["cura", "Cura: productos", "l"], ["cura_det", "Cura: dosis / método", "s"], ["cura_lote", "Cura: lote o proveedor", "s"],
       ["varroa", "Varroa: muestras (abejas/varroas)", "vr"], ["varroa_pct", "Varroa %", "nn"],
